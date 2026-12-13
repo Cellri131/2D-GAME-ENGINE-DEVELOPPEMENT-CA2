@@ -3,6 +3,7 @@ const nombreVies = document.getElementById("nombre-vies");
 const etoiles = document.getElementById("etoiles");
 const progression = document.getElementById("progression");
 const progressionMarqueur = document.getElementById("progression-marqueur");
+const gameOver = document.getElementById("game-over");
 
 let negatif = false;
 let vies = 3;
@@ -23,6 +24,7 @@ export function setVies(nombre) {
 }
 
 export function initialiserIndicateurs(nombreEtoiles) {
+  gameOver.hidden = true;
   etoiles.replaceChildren();
   for (let i = 0; i < nombreEtoiles; i++) {
     const image = document.createElement("img");
@@ -33,6 +35,10 @@ export function initialiserIndicateurs(nombreEtoiles) {
   etoiles.hidden = false;
   progression.hidden = false;
   setProgression(0);
+}
+
+export function afficherGameOver() {
+  gameOver.hidden = false;
 }
 
 export function setEtoiles(recuperees) {
@@ -62,7 +68,7 @@ export function surChangementForme(callback) {
 }
 
 document.addEventListener("keydown", (event) => {
-  if (event.repeat) return;
+  if (event.repeat || !gameOver.hidden) return;
 
   if (event.key.toLowerCase() === "e") {
     negatif = !negatif;

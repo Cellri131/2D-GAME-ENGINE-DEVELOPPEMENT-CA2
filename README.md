@@ -21,7 +21,7 @@ Open `http://localhost:8000/polaroid.html` in a browser and click Start. No pack
 - E: switch between the normal and negative worlds.
 - Enter: throw an axe in the direction you are facing. Release and press again to throw another.
 
-Collect the three stars and reach the end of the level. Stars remain collected when switching worlds. Touch the checkpoint to set a respawn position; touching an enemy costs a life and returns you there. The Polaroid frame shows lives and level progress.
+Collect the three stars and reach the end of the level. Stars remain collected when switching worlds. Touch the checkpoint to set a respawn position; touching an enemy costs a life and returns you there while lives remain. At zero lives, the game ends; reload the page to play again. The Polaroid frame shows lives and level progress.
 
 ## Project structure
 

@@ -11,7 +11,7 @@ import PlayerUI from './playerUI.js';
 import Collectible from './collectible.js';
 import Checkpoint from './checkpoint.js';
 import { Images } from '../engine/resources.js';
-import { estNegatif, surChangementForme, initialiserIndicateurs, setProgression, setEtoiles } from '../polaroid.js';
+import { estNegatif, surChangementForme, initialiserIndicateurs, setProgression, setEtoiles, setVies, afficherGameOver } from '../polaroid.js';
 
 const TILE = 16;
 const ZOOM = 4;
@@ -31,6 +31,7 @@ class Level extends Game
         this.mapHeight = rows.length * TILE;
         this.setViewport(Math.min(this.mapWidth, this.mapHeight), this.mapHeight, ZOOM);
         this.won = false;
+        this.gameOver = false;
         this.activeCheckpoint = null;
         this.collectedStars = new Set();
         this.stars = [];
@@ -130,9 +131,20 @@ class Level extends Game
         setEtoiles(this.stars.map((item) => this.collectedStars.has(item.id)));
     }
 
+    endGame() {
+        this.gameOver = true;
+        setVies(this.player.lives);
+        afficherGameOver();
+    }
+
     update() {
-        if (this.won) return;
-        super.update();
+        if (this.won || this.gameOver) return;
+        for (const obj of this.gameObjects) {
+            obj.update(this.deltaTime);
+            if (this.won || this.gameOver) break;
+        }
+        this.gameObjects = this.gameObjects.filter((obj) => !this.gameObjectsToRemove.includes(obj));
+        this.gameObjectsToRemove = [];
         this.player.x = Math.max(0, Math.min(this.mapWidth - this.player.width, this.player.x));
         const distance = this.progressEnd - this.progressStart;
         setProgression(this.won ? 1 : distance > 0 ? (this.player.x - this.progressStart) / distance : 0);

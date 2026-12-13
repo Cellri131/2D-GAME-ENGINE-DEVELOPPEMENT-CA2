@@ -174,13 +174,14 @@ class Player extends GameObject
     }
 
     collideWithEnemy(enemy) {
+        if (this.lives <= 0) return;
         this.lives = Math.max(0, this.lives - 1);
+        if (this.lives === 0) {
+            this.game.endGame();
+            return;
+        }
         this.x = this.lastStart.x;
         this.y = this.lastStart.y;
-        // if(this.lives <= 0) {
-        //     Debugger.log("Player has died");
-        //     this.game.removeGameObject(this);
-        // }
     }
 }
 
