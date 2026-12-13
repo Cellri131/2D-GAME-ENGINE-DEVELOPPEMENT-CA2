@@ -1,0 +1,71 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --game-size: min(70vw, 60vh, 620px);
+  --frame-edge: min(11.666667vw, 10vh, 103.333333px);
+}
+
+body, html {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: sans-serif;
+  background: #ede8d0 url('../resources/images/polaroidBackground.jpg') center / cover no-repeat;
+}
+
+body {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.cadre-9slice {
+  position: relative;
+  box-sizing: content-box;
+  width: var(--game-size);
+  height: var(--game-size);
+  display: flex;
+  flex-direction: column;
+
+  border-style: solid;
+  border-color: transparent;
+  border-width: var(--frame-edge) var(--frame-edge) calc(var(--frame-edge) + var(--frame-edge));
+
+  /* Image source et découpe en 9 zones au pixel près */
+  border-image-source: url('./../resources/images/canvas/positive_3.png');
+  border-image-slice: 8 8 16 8 fill;
+  border-image-repeat: stretch;
+
+  /* Garde les pixels nets sans flou */
+  image-rendering: crisp-edges;
+  image-rendering: pixelated;
+}
+
+.cadre-9slice.negatif > canvas {
+  filter: invert(1);
+}
+
+.cadre-9slice > canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.nombre-vies {
+  position: absolute;
+  bottom: calc(0px - var(--frame-edge));
+  left: 0;
+  transform: translateY(50%);
+  font-size: clamp(10px, 2.5vw, 20px);
+  font-weight: bold;
+  color: #111;
+  pointer-events: none; /* Évite que le texte ne bloque les clics sur le jeu */
+}
+
+.cadre-9slice.negatif .nombre-vies {
+  color: #fff;
+}

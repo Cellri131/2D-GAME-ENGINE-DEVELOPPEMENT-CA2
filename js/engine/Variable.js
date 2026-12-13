@@ -1,0 +1,1 @@
+// contient les variables universelles du jeu, genre la gravité, la taille de base des cubes du sol et autres

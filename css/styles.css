@@ -1,0 +1,50 @@
+:root {
+    --game-size: min(70vw, 60vh, 620px);
+    --frame-edge: min(11.666667vw, 10vh, 103.333333px);
+}
+
+body {
+    margin: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background: #ede8d0 url('../resources/images/polaroidBackground.jpg') center / cover no-repeat;
+}
+
+.polaroid {
+    position: relative;
+    border: solid transparent;
+    border-width: var(--frame-edge) var(--frame-edge) calc(var(--frame-edge) + var(--frame-edge));
+    border-image: url('../resources/images/canvas/positive_3.png') 8 8 16 8 fill stretch;
+    box-shadow: 0 0.2rem 1.2rem rgba(0, 0, 0, 0.2);
+    image-rendering: pixelated;
+}
+
+.nombre-vies {
+    position: absolute;
+    bottom: calc(0px - var(--frame-edge));
+    left: 0;
+    transform: translateY(50%);
+    color: #111;
+    font: bold clamp(10px, 2.5vw, 20px) sans-serif;
+    pointer-events: none;
+}
+
+.polaroid.negatif .nombre-vies {
+    color: #fff;
+}
+
+.polaroid.negatif canvas {
+    filter: invert(1);
+}
+
+canvas {
+    display: block;
+    width: var(--game-size);
+    height: auto;
+    background-color: skyblue;
+    image-rendering: crisp-edges;
+    image-rendering: pixelated;
+}
+
