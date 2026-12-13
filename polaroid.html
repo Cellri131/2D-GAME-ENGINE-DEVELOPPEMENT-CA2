@@ -10,7 +10,13 @@
 
   <div id="cadre-ecran" class="cadre-9slice">
     <canvas id="gameCanvas"></canvas>
-    <span id="nombre-vies" class="nombre-vies" aria-live="polite">Vies : 3</span>
+    <div id="etoiles" class="etoiles" aria-label="Pièces étoiles" hidden></div>
+    <span id="nombre-vies" class="nombre-vies" aria-live="polite">Lives : 3</span>
+    <div id="progression" class="progression" role="progressbar" aria-label="Progression du niveau" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
+      <div class="progression-piste">
+        <div id="progression-marqueur" class="progression-marqueur"></div>
+      </div>
+    </div>
   </div>
 
   <script type="module" src="js/start.js"></script>

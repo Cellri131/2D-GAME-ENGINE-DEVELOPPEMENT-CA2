@@ -30,15 +30,6 @@ class Vilain extends GameObject {
         phy.velocity.x = this.direction * this.speed;
         animator.setAnimation(this.direction === -1 ? 'left' : 'right');
 
-        const platforms = this.game.gameObjects.filter((obj) => obj.tag === 'platform');
-        for (const p of platforms) {
-            if (phy.isColliding(p.getComponent(Physics))) {
-                phy.velocity.y = 0;
-                phy.acceleration.y = 0;
-                this.y = p.y - this.getComponent(Renderer).height;
-            }
-        }
-
         const player = this.game.gameObjects.find((obj) => obj.tag === 'player');
         if (player && phy.isColliding(player.getComponent(Physics))) {
             player.collideWithEnemy();
@@ -55,7 +46,18 @@ class Vilain extends GameObject {
             }
         }
 
+        const previousBottom = this.y + this.getComponent(Renderer).height;
         super.update(deltaTime);
+
+        const platforms = this.game.gameObjects.filter((obj) => obj.tag === 'platform');
+        for (const platform of platforms) {
+            const [left, right, top] = platform.getComponent(Physics).getBoundingBox();
+            const [enemyLeft, enemyRight, , enemyBottom] = phy.getBoundingBox();
+            if (enemyLeft < right && enemyRight > left && previousBottom <= top && enemyBottom > top) {
+                this.y = top - this.getComponent(Renderer).height;
+                phy.velocity.y = 0;
+            }
+        }
 
         if (this.x <= this.startX - this.maxDistance) {
             this.x = this.startX - this.maxDistance;

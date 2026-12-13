@@ -9,13 +9,6 @@ class Collectible extends GameObject {
 
         this.tag = "collectible";
     }
-
-    update(deltaTime) {
-        this.timer += deltaTime;
-        if(this.timer > this.moveTime)
-        super.update(deltaTime);
-
-    }
 }
 
 export default Collectible;

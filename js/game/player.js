@@ -22,7 +22,7 @@ class Player extends GameObject
         this.direction = -1;
 
         this.isOnPlatform = false;
-        this.jumpStrength = 300;
+        this.jumpStrength = 160;
         this.isJumping = false;
         this.jumpTime = 1;
         this.jumpTimer = 0;
@@ -30,13 +30,15 @@ class Player extends GameObject
         this.lives = 3;
         this.tag = 'player';
         this.lastStart = {x: x, y: y};
+        this.firePressed = false;
     }
 
     update(deltaTime) {
         const input = this.getComponent(Input);
         const physics = this.getComponent(Physics);
-        const renderer = this.getComponent(Renderer);
         const animator = this.getComponent(Animator);
+        const solids = this.game.gameObjects.filter((obj) => obj.tag === "platform" || obj.tag === "wall");
+        this.resolveOverlaps(solids);
         if(input.isKeyDown("ArrowLeft")) {
             physics.velocity.x = -100;
             this.direction = -1;
@@ -58,55 +60,71 @@ class Player extends GameObject
         if(this.isJumping)
             this.updateJump(deltaTime);
 
-        if(input.isKeyDown("Enter")) {
+        const firePressed = input.isKeyDown("Enter");
+        if(firePressed && !this.firePressed) {
             this.fire();
         }
+        this.firePressed = firePressed;
 
-        if(input.isKeyDown("E"))
-        {
-            this.translate();
-        }
+        const previousX = this.x;
+        const previousY = this.y;
+        super.update(deltaTime);
+        const targetX = this.x;
+        const targetY = this.y;
+        this.x = targetX;
+        this.y = previousY;
 
-        const platforms = this.game.gameObjects.filter((obj) => obj.tag === "platform");
-
-        for(const p of platforms) {
-            const platformPhysics = p.getComponent(Physics);
-            if (platformPhysics && physics.velocity.y > 0 && physics.isColliding(platformPhysics)) {
-                // console.log("Colliding with platform");
-                physics.velocity.y = 0;
-                physics.acceleration.y = 0;
-                this.y = p.y - renderer.height;
-                this.isOnPlatform = true;
+        for (const solid of solids) {
+            const [left, right, top, bottom] = solid.getComponent(Physics).getBoundingBox();
+            if (this.y >= bottom || this.y + this.height <= top) continue;
+            if (previousX + this.width <= left && this.x + this.width > left) {
+                this.x = left - this.width;
+            } else if (previousX >= right && this.x < right) {
+                this.x = right;
             }
         }
+
+        this.y = targetY;
+        this.isOnPlatform = false;
+        for (const solid of solids) {
+            const [left, right, top, bottom] = solid.getComponent(Physics).getBoundingBox();
+            if (this.x >= right || this.x + this.width <= left) continue;
+            if (previousY + this.height <= top && this.y + this.height > top) {
+                this.y = top - this.height;
+                physics.velocity.y = 0;
+                this.isOnPlatform = true;
+            } else if (previousY >= bottom && this.y < bottom) {
+                this.y = bottom;
+                physics.velocity.y = 0;
+            }
+        }
+        if (this.y < 0) {
+            this.y = 0;
+            physics.velocity.y = Math.max(0, physics.velocity.y);
+        }
         this.checkCollectibles();
-        super.update(deltaTime);
-        this.resolveWalls();
     }
 
-    // Walls are solid on every side: push the player out along the axis of least overlap.
-    resolveWalls() {
+    // A world change can put the player inside a newly appearing solid.
+    resolveOverlaps(solids) {
         const physics = this.getComponent(Physics);
-        const walls = this.game.gameObjects.filter((obj) => obj.tag === "wall");
-        for (const wall of walls) {
-            const wallPhysics = wall.getComponent(Physics);
-            if (!physics.isColliding(wallPhysics)) continue;
+        for (const solid of solids) {
+            const other = solid.getComponent(Physics);
+            if (!physics.isColliding(other)) continue;
             const [left, right, top, bottom] = physics.getBoundingBox();
-            const [wLeft, wRight, wTop, wBottom] = wallPhysics.getBoundingBox();
+            const [wLeft, wRight, wTop, wBottom] = other.getBoundingBox();
             const pushes = [
                 { axis: 'x', depth: right - wLeft, value: wLeft - this.width },
                 { axis: 'x', depth: wRight - left, value: wRight },
                 { axis: 'y', depth: bottom - wTop, value: wTop - this.height },
                 { axis: 'y', depth: wBottom - top, value: wBottom }
-            ];
+            ].filter((push) => push.axis !== 'y' || push.value >= 0);
             const push = pushes.reduce((a, b) => (b.depth < a.depth ? b : a));
             if (push.axis === 'x') {
-                this[push.axis] = push.value;
+                this.x = push.value;
             } else {
                 this.y = push.value;
-                if (push.value < wTop) {
-                    this.isOnPlatform = true;
-                }
+                if (push.value < wTop) this.isOnPlatform = true;
                 physics.velocity.y = 0;
             }
         }
@@ -117,6 +135,7 @@ class Player extends GameObject
         let collectibles = this.game.gameObjects.filter((obj) => obj.tag === "collectible");
         for(const c of collectibles) {
             if(physics.isColliding(c.getComponent(Physics))) {
+                if (c.starId !== undefined) this.game.collectStar(c);
                 let ps = new ParticleSystem(c.x, c.y, 'blue', 20, 1, 0.5);
                 this.game.addGameObject(ps);
                 this.game.removeGameObject(c);
@@ -143,16 +162,15 @@ class Player extends GameObject
     }
 
     setCheckpoint(checkpoint) {
-        this.lastStart = {x: checkpoint.x, y: checkpoint.y};
+        this.lastStart = {x: checkpoint.x, y: checkpoint.y + checkpoint.height - this.height};
     }
 
     fire() {
         let rend = this.getComponent(Renderer);
         let x = this.x + rend.width/2;
         let y = this.y + rend.height/2;
-        let p = new Projectile(x, y, this.direction, 25, 25, Images.projectile);
+        let p = new Projectile(x, y, this.direction, 16, 16, Images.axe);
         this.game.addGameObject(p);
-        this.fireCount = this.fireCooldown;
     }
 
     collideWithEnemy(enemy) {

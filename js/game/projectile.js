@@ -5,20 +5,22 @@ class projectile extends GameObject
 {
     constructor(x, y, direction, w, h, img) {
         super(x, y);
-        this.addComponent(new Physics({x: 300 * direction, y: 0},{x: 0, y: 0},{x: 0, y: 0}));
+        this.addComponent(new Physics({x: 120 * direction, y: 0},{x: 0, y: 0},{x: 0, y: 0}));
         this.addComponent(new Renderer('green', w, h, img));
         this.tag = 'projectile';
-        this.timer = 5;
-        this.timeCount = 0;
+        this.startX = x;
+        this.maxDistance = 4 * 16;
     }
 
     update(deltaTime) 
     {
-        this.timeCount += deltaTime;
-        if(this.timeCount >= this.timer) {
+        const remaining = this.maxDistance - Math.abs(this.x - this.startX);
+        if (remaining <= 0) {
             this.game.removeGameObject(this);
+            return;
         }
-        super.update(deltaTime);
+        const speed = Math.abs(this.getComponent(Physics).velocity.x);
+        super.update(Math.min(deltaTime, remaining / speed));
     }
 
 }

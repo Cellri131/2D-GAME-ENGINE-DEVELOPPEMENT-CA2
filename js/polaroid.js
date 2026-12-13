@@ -1,5 +1,8 @@
 const cadre = document.getElementById("cadre-ecran");
 const nombreVies = document.getElementById("nombre-vies");
+const etoiles = document.getElementById("etoiles");
+const progression = document.getElementById("progression");
+const progressionMarqueur = document.getElementById("progression-marqueur");
 
 let negatif = false;
 let vies = 3;
@@ -8,7 +11,7 @@ function actualiserCadre() {
   const mode = negatif ? "negative" : "positive";
   cadre.style.borderImageSource = `url('resources/images/canvas/${mode}_${vies}.png')`;
   cadre.classList.toggle("negatif", negatif);
-  nombreVies.textContent = `Vies : ${vies}`;
+  nombreVies.textContent = `Lives : ${vies}`;
 }
 
 export function setVies(nombre) {
@@ -17,6 +20,33 @@ export function setVies(nombre) {
     vies = nouvellesVies;
     actualiserCadre();
   }
+}
+
+export function initialiserIndicateurs(nombreEtoiles) {
+  etoiles.replaceChildren();
+  for (let i = 0; i < nombreEtoiles; i++) {
+    const image = document.createElement("img");
+    image.src = "resources/images/collectible/star.png";
+    image.alt = `Pièce étoile ${i + 1} non récupérée`;
+    etoiles.appendChild(image);
+  }
+  etoiles.hidden = false;
+  progression.hidden = false;
+  setProgression(0);
+}
+
+export function setEtoiles(recuperees) {
+  recuperees.forEach((recuperee, index) => {
+    const image = etoiles.children[index];
+    image.classList.toggle("recuperee", recuperee);
+    image.alt = `Pièce étoile ${index + 1} ${recuperee ? "récupérée" : "non récupérée"}`;
+  });
+}
+
+export function setProgression(valeur) {
+  const pourcentage = Math.round(Math.max(0, Math.min(1, valeur)) * 100);
+  progressionMarqueur.style.left = `${pourcentage}%`;
+  progression.setAttribute("aria-valuenow", pourcentage);
 }
 
 const ecouteurs = [];

@@ -5,11 +5,12 @@ import Renderer from './renderer.js';
 // The Physics class extends Component and handles the physics behavior of a game object.
 class Physics extends Component {
   // The constructor initializes the physics component with optional initial velocity, acceleration, and gravity.
-  constructor(velocity = { x: 0, y: 0 }, acceleration = { x: 0, y: 0 }, gravity = { x: 0, y: 300 }) {
+  constructor(velocity = { x: 0, y: 0 }, acceleration = { x: 0, y: 0 }, gravity = { x: 0, y: 300 }, bounds = null) {
     super(); // Call the parent constructor.
     this.velocity = velocity; // Initialize the velocity.
     this.acceleration = acceleration; // Initialize the acceleration.
     this.gravity = gravity; // Initialize the gravity.
+    this.bounds = bounds;
   }
 
   // The update method handles how the component's state changes over time.
@@ -37,10 +38,11 @@ class Physics extends Component {
     // Get the Renderer component of the game object to get its width and height.
     const renderer = this.gameObject.getComponent(Renderer);
     // Calculate the left, right, top, and bottom edges of the bounding box.
-    const left = this.gameObject.x;
-    const right = this.gameObject.x + renderer.width;
-    const top = this.gameObject.y;
-    const bottom = this.gameObject.y + renderer.height;
+    const bounds = this.bounds || { x: 0, y: 0, width: 1, height: 1 };
+    const left = this.gameObject.x + renderer.width * bounds.x;
+    const right = left + renderer.width * bounds.width;
+    const top = this.gameObject.y + renderer.height * bounds.y;
+    const bottom = top + renderer.height * bounds.height;
 
     // Return the bounding box.
     return [left, right, top, bottom];
